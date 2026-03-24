@@ -1,65 +1,87 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
+
+const greetings = [
+  { text: "Hello! 👋", lang: "English" },
+  { text: "Hola! 🌮", lang: "Spanish" },
+  { text: "Bonjour! 🥐", lang: "French" },
+  { text: "Marhaba! مرحبا 🌙", lang: "Arabic" },
+  { text: "Ciao! 🍕", lang: "Italian" },
+  { text: "Konnichiwa! こんにちは 🗾", lang: "Japanese" },
+  { text: "Namaste! 🙏", lang: "Hindi" },
+  { text: "Hallo! 🥨", lang: "German" },
+  { text: "Olá! 🎉", lang: "Portuguese" },
+  { text: "Annyeong! 안녕 🌸", lang: "Korean" },
+  { text: "Ni Hao! 你好 🐉", lang: "Chinese" },
+  { text: "Привет! 🪆", lang: "Russian" },
+];
+
+const colors = [
+  "from-purple-500 to-indigo-600",
+  "from-pink-500 to-rose-600",
+  "from-orange-400 to-red-500",
+  "from-teal-400 to-cyan-600",
+  "from-green-400 to-emerald-600",
+  "from-blue-500 to-violet-600",
+  "from-yellow-400 to-orange-500",
+  "from-fuchsia-500 to-pink-600",
+];
+
+function getRandom<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
 
 export default function Home() {
+  const [greeting, setGreeting] = useState(greetings[0]);
+  const [color, setColor] = useState(colors[0]);
+  const [animating, setAnimating] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    setGreeting(getRandom(greetings));
+    setColor(getRandom(colors));
+  }, []);
+
+  const showNewGreeting = () => {
+    setAnimating(true);
+    setTimeout(() => {
+      setGreeting(getRandom(greetings));
+      setColor(getRandom(colors));
+      setAnimating(false);
+    }, 300);
+  };
+
+  if (!mounted) return null;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main
+      className={`min-h-screen bg-gradient-to-br ${color} flex flex-col items-center justify-center transition-all duration-700`}
+    >
+      <div
+        className={`text-center transition-all duration-300 ${
+          animating ? "opacity-0 scale-90" : "opacity-100 scale-100"
+        }`}
+      >
+        <p className="text-white/60 text-sm uppercase tracking-widest mb-4 font-medium">
+          {greeting.lang}
+        </p>
+        <h1 className="text-6xl md:text-8xl font-bold text-white drop-shadow-lg mb-12">
+          {greeting.text}
+        </h1>
+      </div>
+
+      <button
+        onClick={showNewGreeting}
+        className="mt-4 px-8 py-4 bg-white/20 hover:bg-white/30 active:scale-95 text-white font-semibold text-lg rounded-2xl backdrop-blur-sm border border-white/30 transition-all duration-200 shadow-lg cursor-pointer"
+      >
+        New Greeting ✨
+      </button>
+
+      <p className="mt-8 text-white/40 text-xs">
+        {greetings.length} languages · click to change
+      </p>
+    </main>
   );
 }
