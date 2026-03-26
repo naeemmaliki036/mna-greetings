@@ -6,7 +6,10 @@ const greetings = [
   { text: "Hello! 👋", lang: "English" },
   { text: "Hola! 🌮", lang: "Spanish" },
   { text: "Bonjour! 🥐", lang: "French" },
-  { text: "Marhaba! مرحبا 🌙", lang: "Arabic" },
+  { text: "مرحبا بك! 🌙", lang: "Arabic - Welcome" },
+  { text: "السلام عليكم! ☪️", lang: "Arabic - Peace be upon you" },
+  { text: "أهلا وسهلا! 🎭", lang: "Arabic - Ahlan wa Sahlan" },
+  { text: "تحياتي! 🌟", lang: "Arabic - My greetings" },
   { text: "Ciao! 🍕", lang: "Italian" },
   { text: "Konnichiwa! こんにちは 🗾", lang: "Japanese" },
   { text: "Namaste! 🙏", lang: "Hindi" },
@@ -35,7 +38,7 @@ function getRandom<T>(arr: T[]): T {
 export default function Home() {
   const [greeting, setGreeting] = useState(greetings[0]);
   const [color, setColor] = useState(colors[0]);
-  const [animating, setAnimating] = useState(false);
+  const [curtainOpen, setCurtainOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -44,43 +47,67 @@ export default function Home() {
     setColor(getRandom(colors));
   }, []);
 
-  const showNewGreeting = () => {
-    setAnimating(true);
-    setTimeout(() => {
-      setGreeting(getRandom(greetings));
-      setColor(getRandom(colors));
-      setAnimating(false);
-    }, 300);
+  const revealGreeting = () => {
+    if (curtainOpen) {
+      setCurtainOpen(false);
+      setTimeout(() => {
+        setGreeting(getRandom(greetings));
+        setColor(getRandom(colors));
+        setCurtainOpen(true);
+      }, 600);
+    } else {
+      setCurtainOpen(true);
+    }
   };
 
   if (!mounted) return null;
 
   return (
     <main
-      className={`min-h-screen bg-gradient-to-br ${color} flex flex-col items-center justify-center transition-all duration-700`}
+      className={`min-h-screen bg-gradient-to-br ${color} flex flex-col items-center justify-center transition-all duration-700 overflow-hidden relative`}
     >
-      <div
-        className={`text-center transition-all duration-300 ${
-          animating ? "opacity-0 scale-90" : "opacity-100 scale-100"
-        }`}
-      >
-        <p className="text-white/60 text-sm uppercase tracking-widest mb-4 font-medium">
-          {greeting.lang}
-        </p>
-        <h1 className="text-6xl md:text-8xl font-bold text-white drop-shadow-lg mb-12">
-          {greeting.text}
-        </h1>
+      {/* Curtains */}
+      <div className="absolute inset-0 flex pointer-events-none">
+        {/* Left curtain */}
+        <div
+          className={`w-1/2 h-full bg-gray-900/80 transition-transform duration-700 ease-in-out ${
+            curtainOpen ? "-translate-x-full" : "translate-x-0"
+          }`}
+        />
+        {/* Right curtain */}
+        <div
+          className={`w-1/2 h-full bg-gray-900/80 transition-transform duration-700 ease-in-out ${
+            curtainOpen ? "translate-x-full" : "translate-x-0"
+          }`}
+        />
       </div>
 
+      {/* Content */}
+      <div className="relative z-10 text-center">
+        <div
+          className={`transition-all duration-500 ${
+            curtainOpen ? "opacity-100 scale-100" : "opacity-0 scale-75"
+          }`}
+        >
+          <p className="text-white/60 text-sm uppercase tracking-widest mb-4 font-medium">
+            {greeting.lang}
+          </p>
+          <h1 className="text-6xl md:text-8xl font-bold text-white drop-shadow-lg mb-12">
+            {greeting.text}
+          </h1>
+        </div>
+      </div>
+
+      {/* Button */}
       <button
-        onClick={showNewGreeting}
-        className="mt-4 px-8 py-4 bg-white/20 hover:bg-white/30 active:scale-95 text-white font-semibold text-lg rounded-2xl backdrop-blur-sm border border-white/30 transition-all duration-200 shadow-lg cursor-pointer"
+        onClick={revealGreeting}
+        className="relative z-20 mt-4 px-8 py-4 bg-white/20 hover:bg-white/30 active:scale-95 text-white font-semibold text-lg rounded-2xl backdrop-blur-sm border border-white/30 transition-all duration-200 shadow-lg cursor-pointer"
       >
-        New Greeting ✨
+        {curtainOpen ? "Next Greeting 🎭" : "Reveal Greeting 🎪"}
       </button>
 
-      <p className="mt-8 text-white/40 text-xs">
-        {greetings.length} languages · click to change
+      <p className="relative z-20 mt-8 text-white/40 text-xs">
+        {greetings.length} languages · click the curtain
       </p>
     </main>
   );
